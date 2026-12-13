@@ -42,18 +42,18 @@ class ResourceTest extends WP_UnitTestCase {
 	/**
 	 * @dataProvider for_hint_with_string_resource
 	 */
-	public function test_hint_with_string_resource( string $directive, string $resource ): void {
-		Resource::hint( $directive, $resource );
+	public function test_hint_with_string_resource( string $directive, string $url ): void {
+		Resource::hint( $directive, $url );
 		ob_start();
 		Resource::action();
 
-		$actual   = (string) ob_get_clean();
-		$resource = esc_url( $resource );
+		$actual = (string) ob_get_clean();
+		$url    = esc_url( $url );
 
-		$this->assertNotFalse( stripos( $actual, "<link rel='$directive' href='$resource' />" ) );
+		$this->assertNotFalse( stripos( $actual, "<link rel='$directive' href='$url' />" ) );
 	}
 
-	/** @return array<int, array{string, string}> */
+	/** @return array<int, array{string, non-empty-string}> */
 	public function for_hint_with_known_handle(): array {
 		return array(
 			array(
@@ -73,6 +73,7 @@ class ResourceTest extends WP_UnitTestCase {
 
 	/**
 	 * @dataProvider for_hint_with_known_handle
+	 * @param non-empty-string $handle
 	 */
 	public function test_hint_with_known_handle( string $directive, string $handle ): void {
 		Resource::hint( $directive, $handle );
@@ -91,6 +92,7 @@ class ResourceTest extends WP_UnitTestCase {
 
 	/**
 	 * @dataProvider for_hint_with_known_handle
+	 * @param non-empty-string $handle
 	 */
 	public function test_hint_with_known_but_irrelevant_handle( string $directive, string $handle ): void {
 		Resource::hint( $directive, $handle );

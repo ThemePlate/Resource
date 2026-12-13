@@ -33,7 +33,10 @@
 	<config name="minimum_supported_wp_version" value="5.9" />
 
 	<!-- Include PHP Compatibility Coding Standard. -->
-	<rule ref="PHPCompatibilityWP" />
+	<rule ref="PHPCompatibilityWP">
+		<!-- `resource` is only soft reserved: it works as a namespace and class name, and renaming ThemePlate\Resource breaks the public API. -->
+		<exclude name="PHPCompatibility.Keywords.ForbiddenNamesAsDeclared.resourceFound" />
+	</rule>
 	<!-- Include the WordPress ruleset. -->
 	<rule ref="WordPress-Extra" />
 

@@ -32,9 +32,12 @@ class Resource {
 	 * @param string|array<string, string> $resource
 	 * @param string[] $extra
 	 */
-	public static function hint( string $directive, $resource, array $extra = array() ): void {
+	public static function hint( string $directive, $resource, array $extra = array() ): void { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.resourceFound -- renaming breaks named-argument callers (resource:).
 
-		self::$storage[ $directive ][] = compact( 'resource', 'extra' );
+		self::$storage[ $directive ][] = array(
+			'resource' => $resource,
+			'extra'    => $extra,
+		);
 
 	}
 
@@ -60,26 +63,26 @@ class Resource {
 
 
 	/** @param array<string, string> $attributes */
-	private static function handle( string $resource, string $directive, array $attributes ): void {
+	private static function handle( string $target, string $directive, array $attributes ): void {
 
 		$type = 'url';
 
-		if ( wp_script_is( $resource ) ) {
+		if ( wp_script_is( $target ) ) {
 			$type = 'script';
-		} elseif ( wp_style_is( $resource ) ) {
+		} elseif ( wp_style_is( $target ) ) {
 			$type = 'style';
 		}
 
 		if ( 'url' === $type ) {
-			$parsed = wp_parse_url( $resource );
+			$parsed = wp_parse_url( $target );
 
 			if ( empty( $parsed['host'] ) ) {
 				return;
 			}
 
-			( new Item( $resource, $directive ) )->extra( $attributes )->tag();
+			( new Item( $target, $directive ) )->extra( $attributes )->tag();
 		} else {
-			self::$handler->{$type}( $resource, $directive, $attributes );
+			self::$handler->{$type}( $target, $directive, $attributes );
 		}
 
 	}
