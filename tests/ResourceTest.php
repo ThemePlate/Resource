@@ -6,18 +6,66 @@
 
 namespace Tests;
 
+use ReflectionProperty;
 use ThemePlate\Resource;
-use ThemePlate\Tester\Utils;
+use ThemePlate\Resource\ResourceManager;
 use WP_UnitTestCase;
 
 class ResourceTest extends WP_UnitTestCase {
-	protected function tearDown(): void {
-		parent::tearDown();
+	protected function setUp(): void {
+		parent::setUp();
 
-		Utils::set_inaccessible_property(
-			new Resource(),
-			'storage',
-			array()
+		$this->reset_facade();
+	}
+
+	protected function tearDown(): void {
+		$this->reset_facade();
+
+		parent::tearDown();
+	}
+
+	private function reset_facade(): void {
+		( new ReflectionProperty( Resource::class, 'manager' ) )->setValue( null, null );
+	}
+
+	public function test_instance_is_one_manager_and_adds_no_hooks(): void {
+		$hooks   = $GLOBALS['wp_filter'];
+		$manager = Resource::instance();
+
+		$this->assertInstanceOf( ResourceManager::class, $manager );
+		$this->assertSame( $manager, Resource::instance() );
+		$this->assertEquals( $hooks, $GLOBALS['wp_filter'] );
+	}
+
+	public function test_static_calls_share_the_instance_queue(): void {
+		Resource::hint( 'preconnect', '//static.example' );
+		Resource::instance()->hint( 'preconnect', '//instance.example' );
+
+		$expected = "<link rel='preconnect' href='//static.example' />" . PHP_EOL .
+			"<link rel='preconnect' href='//instance.example' />";
+
+		ob_start();
+		Resource::instance()->action();
+		$this->assertSame( $expected, trim( (string) ob_get_clean() ) );
+
+		ob_start();
+		Resource::action();
+		$this->assertSame( $expected, trim( (string) ob_get_clean() ) );
+	}
+
+	public function test_legacy_hook_and_register_together_print_twice(): void {
+		remove_all_actions( 'wp_head' );
+
+		Resource::hint( 'preconnect', '//ajax.cloudflare.com' );
+		add_action( 'wp_head', array( Resource::class, 'action' ), 2 );
+		Resource::instance()->register();
+
+		ob_start();
+		do_action( 'wp_head' );
+
+		$this->assertSame(
+			str_repeat( "<link rel='preconnect' href='//ajax.cloudflare.com' />" . PHP_EOL, 2 ),
+			(string) ob_get_clean()
 		);
 	}
 
