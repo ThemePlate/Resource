@@ -39,13 +39,6 @@ class Handler {
 	}
 
 
-	public function init(): void {
-
-		_deprecated_function( __METHOD__, '2.1.0' );
-
-	}
-
-
 	public function action( string $status = 'enqueued' ): void {
 
 		if ( '' === $status ) {
