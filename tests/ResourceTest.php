@@ -29,12 +29,13 @@ class ResourceTest extends WP_UnitTestCase {
 	}
 
 	public function test_instance_is_one_manager_and_adds_no_hooks(): void {
-		$hooks   = $GLOBALS['wp_filter'];
+		$hooks   = ResourceManagerTest::hook_callbacks();
 		$manager = Resource::instance();
 
 		$this->assertInstanceOf( ResourceManager::class, $manager );
 		$this->assertSame( $manager, Resource::instance() );
-		$this->assertEquals( $hooks, $GLOBALS['wp_filter'] );
+		$this->assertSame( $hooks, ResourceManagerTest::hook_callbacks() );
+		$this->assertFalse( has_action( 'wp_head', array( $manager, 'action' ) ) );
 	}
 
 	public function test_static_calls_share_the_instance_queue(): void {

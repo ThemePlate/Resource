@@ -17,11 +17,17 @@ class ResourceManagerTest extends WP_UnitTestCase {
 		return trim( (string) ob_get_clean() );
 	}
 
-	public function test_constructing_adds_no_hooks(): void {
-		$hooks = $GLOBALS['wp_filter'];
+	/** @return array<string, mixed> */
+	public static function hook_callbacks(): array {
+		return array_map( static fn ( $hook ) => $hook->callbacks, $GLOBALS['wp_filter'] );
+	}
 
-		$this->assertInstanceOf( ResourceManager::class, new ResourceManager() );
-		$this->assertEquals( $hooks, $GLOBALS['wp_filter'] );
+	public function test_constructing_adds_no_hooks(): void {
+		$hooks   = self::hook_callbacks();
+		$manager = new ResourceManager();
+
+		$this->assertSame( $hooks, self::hook_callbacks() );
+		$this->assertFalse( has_action( 'wp_head', array( $manager, 'action' ) ) );
 	}
 
 	public function test_action_prints_the_queued_hints(): void {
